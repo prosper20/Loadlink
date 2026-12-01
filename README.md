@@ -1,62 +1,94 @@
 <p align="center">
- <img src="./diagrams/my-logo.svg" width="300" alt="Logo"/>
+ <img src="./diagrams/my-logo.svg" width="300" alt="Loadlink logo"/>
 </p>
 <h1 align="center">Loadlink</h1>
 
-> A light weight load shipping platform built with TypeScript using the clean architecture and Domain Driven Design and SOLID principles.
+<p align="center"><b>Peer-to-peer courier platform: travellers with spare luggage space carry small parcels for vendors, at a fraction of normal shipping cost.</b></p>
 
-<img width="1586" alt="Frame 8 (1)" src="./diagrams/loadlink-landing-page1.png">
+<p align="center">
+  <img src="./docs/screenshots/home-desktop.png" alt="Loadlink — trips feed" width="900"/>
+</p>
 
-## About
+<p align="center">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white">
+  <img alt="Node.js" src="https://img.shields.io/badge/Node.js-339933?logo=node.js&logoColor=white">
+  <img alt="Express" src="https://img.shields.io/badge/Express-000000?logo=express&logoColor=white">
+  <img alt="MongoDB" src="https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white">
+  <img alt="Redis" src="https://img.shields.io/badge/Redis-DC382D?logo=redis&logoColor=white">
+</p>
 
-LoadLink aims to address the high cost of shipping for small and lightweight goods, making it more affordable for both vendors and customers. LoadLink achieves this by connecting travelers who are embarking on journeys with available space to vendors in need of cost-effective shipping solutions. Travelers can carry goods for vendors during their trips, reducing shipping costs significantly.
+> **Live demo:** currently offline (the Railway deployment was retired). Screenshots below are from the bundled frontend in `public/app`; run it locally with the steps further down.
 
-## Running the project
+## The problem
 
-1. Fork the this repositiry and clone your forked version of the repo.
+Shipping small, light goods between cities is disproportionately expensive for small vendors and their customers. Meanwhile, thousands of people travel the same routes every day with empty space in their bags.
 
-2. `cd` into the repository folder.
+Loadlink connects the two. Travellers post their trips, vendors request to ship on a trip, and the shipment is tracked until it is marked as received.
 
-3. Copy the `.env` example file. Supply the neccessary details, feel free to change passwords and app secrets.
+## Features
+
+- **Trips feed**: browse top and recent trips (route, departure/arrival, starting price) and request to ship on one
+- **Post a trip**: travellers publish an upcoming journey with available space
+- **Shipment lifecycle**: create, cancel, and mark a shipment as received
+- **Live location**: travellers push geolocation updates, and the trip page shows the route and the shipment's location history on a map
+- **Auth**: sign up and log in with JWT access tokens plus refresh tokens stored in Redis
+- **Hardened API**: Helmet, rate limiting, input sanitisation (DOMPurify/validator), compression, CORS
+
+## Tech stack
+
+| Layer | Tech |
+| --- | --- |
+| API | Node.js, Express, TypeScript |
+| Data | MongoDB with Mongoose, Redis (token store) |
+| Auth | JWT access and refresh tokens, bcrypt |
+| Frontend | HTML, CSS and vanilla JS served by Express (`public/app`) |
+| Design | Clean Architecture, Domain-Driven Design, SOLID |
+
+## Screenshots
+
+| Trips feed | Trip detail and live tracking |
+| --- | --- |
+| <img src="./docs/screenshots/home-desktop.png" alt="Trips feed"/> | <img src="./docs/screenshots/trip-desktop.png" alt="Trip detail with map"/> |
+| **Sign up** | **About** |
+| <img src="./docs/screenshots/signup-desktop.png" alt="Sign up"/> | <img src="./docs/screenshots/about-desktop.png" alt="About page"/> |
+
+<p align="center">
+  <img src="./docs/screenshots/home-mobile.png" width="220" alt="Trips feed, mobile"/>
+  &nbsp;&nbsp;
+  <img src="./docs/screenshots/trip-mobile.png" width="220" alt="Trip detail, mobile"/>
+</p>
+
+## Running locally
+
+Prerequisites: Node.js 18+, a MongoDB instance and a Redis instance (local or hosted).
 
 ```bash
-cp .env.example .env
-```
-
-4. Install dependencies.
-
-```bash
+git clone https://github.com/prosper20/Loadlink.git
+cd Loadlink
+cp .env.example .env     # fill in DB, Redis and app-secret values
 npm install
+npm run dev              # http://localhost:3000
 ```
 
-5. Start the project in dev mode with:
+Production build: `npm run build && npm start`.
+
+To preview only the frontend without a database, serve the static app:
 
 ```bash
-npm run dev
+npx serve public/app
 ```
 
-You can visit the app by going to `http://localhost:3000`.
+## Project structure
 
-### Demo
-
-[You can visit the site here](https://loadlink.up.railway.app/).
-
-> `Note`: This project is currently under active development, and additional features and improvements will be added.
-
-### Built with
-
-#### Backend
-
-- Node.js
-- Mongoose - The Object Data Modeling (ODM) library for MongoDB
-- Express.js - Lightweight webserver
-- Redis - For holding onto JWT tokens and refresh tokens
-
-#### Frontend
-
-- Javascript
-- HTML
-- CSS
+```
+src/
+├── modules/
+│   ├── users/      # domain, useCases, repos, mappers, dtos, infra, services
+│   └── shipping/   # domain, useCases, repos, mappers, dtos, infra, subscriptions
+├── shared/         # core (Result, Guard), domain (AggregateRoot, events), infra (http, database)
+└── config/
+public/app/         # static frontend
+```
 
 ### Architecture
 
@@ -129,11 +161,9 @@ The Shipping subdomain is primarily concerned with the process of creating shipm
     - POST: Create a new user account.
       - Description: Clients can use this endpoint to register new users in the system.
   - **/api/v1/users/me**
-    - GET: Allow users to login
-      - Description: This endpoint allows you to login to your account.
+    - GET: Get the currently authenticated user.
   - **/api/v1/users/login**
-    - POST: Create a new user account.
-      - Description: Clients can use this endpoint to register new users in the system.
+    - POST: Log in and receive an access token + refresh token.
 
 - **/travelers**
 
@@ -169,8 +199,6 @@ The Shipping subdomain is primarily concerned with the process of creating shipm
     - Description: This endpoint provides a list of the major locations of the shipment.
 
 ## DDD Data Models
-
-Incorporate your updated data model to reflect DDD and Clean Architecture:
 
 ### Entities:
 
@@ -224,7 +252,7 @@ Contributions are welcome! Open issues, bugs, and enhancements are all listed on
 
 ## Contributors ✨
 
-Below is the list of people who has made contributions to the this repo:
+Built and maintained by:
 
 <table>
   <tr>
